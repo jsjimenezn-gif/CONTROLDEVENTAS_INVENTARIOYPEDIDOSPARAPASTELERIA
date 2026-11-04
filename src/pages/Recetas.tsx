@@ -13,6 +13,7 @@ import { Insumo, UnidadCompra } from "../types/insumo";
 import { unidadesCompatibles } from "../utils/conversiones";
 import { calcularCostosReceta, costoIngrediente } from "../utils/costos";
 import { precioObjetivo } from "../utils/precios";
+import RecetaIngredientes from "../components/RecetaIngredientes";
 import { gananciaUnitaria, margenBrutoPct } from "../utils/margenes";
 
 interface FilaIngrediente {
@@ -143,6 +144,7 @@ export default function Recetas() {
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [estadoFiltro, setEstadoFiltro] = useState("");
+  const [verReceta, setVerReceta] = useState<Receta | null>(null);
 
   const filtradas = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -403,6 +405,17 @@ export default function Recetas() {
 
   return (
     <div className="p-6">
+
+    <p className="text-sm text-gray-500 mb-4">
+        Pulsa el nombre de una receta para ver sus ingredientes con su precio y
+        preparar el doble (o la cantidad que necesites).
+      </p>
+      {verReceta && (
+        <RecetaIngredientes
+          receta={verReceta}
+          onCerrar={() => setVerReceta(null)}
+        />
+      )}
       <div className="flex justify-between items-center mb-6 gap-4">
         <h1 className="text-3xl font-bold">Recetas</h1>
         <button
@@ -800,7 +813,13 @@ export default function Recetas() {
               return (
                 <tr key={r.id} className="border-t">
                   <td className="p-3">
-                    <div className="font-medium">{r.nombre}</div>
+                     <button
+                      type="button"
+                      onClick={() => setVerReceta(r)}
+                      className="font-medium text-left text-pink-700 hover:underline"
+                    >
+                      {r.nombre}
+                    </button>
                     {r.categoria && (
                       <div className="text-gray-500">{r.categoria}</div>
                     )}
