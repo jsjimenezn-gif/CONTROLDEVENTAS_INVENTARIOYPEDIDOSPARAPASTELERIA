@@ -3,7 +3,6 @@ import { useConfiguracion } from "../context/ConfiguracionContext";
 
 const ENLACES: { ruta: string; texto: string }[] = [
   { ruta: "/", texto: "🏠 Dashboard" },
-  { ruta: "/productos", texto: "🧁 Productos" },
   { ruta: "/insumos", texto: "🥚 Insumos" },
   { ruta: "/adicionales", texto: "🎀 Adicionales" },
   { ruta: "/recetas", texto: "📖 Recetas" },

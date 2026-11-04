@@ -6,7 +6,6 @@ import {
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import Productos from "./pages/Productos";
 import Recetas from "./pages/Recetas";
 import Ventas from "./pages/Ventas";
 import MainLayout from "./layout/MainLayout";
@@ -70,11 +69,6 @@ function App() {
     <Route
       path="/"
       element={<Dashboard />}
-    />
-
-    <Route
-      path="/productos"
-      element={<Productos />}
     />
 
     <Route
