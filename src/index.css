@@ -1,3 +1,124 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Paletas en RGB: claro por defecto, invertidas en modo oscuro */
+:root {
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+
+  --gray-50: 249 250 251;
+  --gray-100: 243 244 246;
+  --gray-200: 229 231 235;
+  --gray-300: 209 213 219;
+  --gray-400: 156 163 175;
+  --gray-500: 107 114 128;
+  --gray-600: 75 85 99;
+  --gray-700: 55 65 81;
+  --gray-800: 31 41 55;
+  --gray-900: 17 24 39;
+  --gray-950: 3 7 18;
+
+  /* Fondo de tarjetas y campos (bg-white) */
+  --surface: 255 255 255;
+  color-scheme: light;
+}
+
+.dark {
+  --slate-50: 10 12 16;
+  --slate-100: 24 28 36;
+  --slate-200: 38 44 55;
+  --slate-300: 56 64 78;
+  --slate-400: 105 115 132;
+  --slate-500: 142 152 168;
+  --slate-600: 168 177 192;
+  --slate-700: 205 211 222;
+  --slate-800: 226 231 238;
+  --slate-900: 241 244 248;
+  --slate-950: 250 251 252;
+
+  --gray-50: 10 12 16;
+  --gray-100: 24 28 36;
+  --gray-200: 38 44 55;
+  --gray-300: 56 64 78;
+  --gray-400: 105 115 132;
+  --gray-500: 142 152 168;
+  --gray-600: 168 177 192;
+  --gray-700: 205 211 222;
+  --gray-800: 226 231 238;
+  --gray-900: 241 244 248;
+  --gray-950: 250 251 252;
+
+  --surface: 18 21 27;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-slate-50 text-slate-800;
+  }
+  *,
+  ::before,
+  ::after {
+    border-color: rgb(var(--gray-200));
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--gray-400));
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    @apply border-slate-300 transition-colors;
+    background-color: rgb(var(--surface));
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+  select:focus,
+  textarea:focus {
+    @apply outline-none border-brand-400 ring-2 ring-brand-100;
+  }
+  .dark input:focus,
+  .dark select:focus,
+  .dark textarea:focus {
+    --tw-ring-color: rgb(232 71 126 / 0.25);
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply accent-brand-600;
+  }
+  table thead th {
+    @apply font-medium;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    @apply outline-none ring-2 ring-brand-300 ring-offset-1;
+    --tw-ring-offset-color: rgb(var(--surface));
+  }
+
+  /* Superficies blancas en modo oscuro */
+  .dark .bg-white {
+    background-color: rgb(var(--surface));
+  }
+  .dark .bg-white\/90 {
+    background-color: rgb(var(--surface) / 0.9);
+  }
+  .dark .via-white {
+    --tw-gradient-stops: var(--tw-gradient-from), rgb(var(--surface)),
+      var(--tw-gradient-to);
+  }
+  .dark .shadow-card {
+    --tw-shadow: 0 0 #0000;
+  }
+}

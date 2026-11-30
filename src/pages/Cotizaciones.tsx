@@ -1,4 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import BotonWhatsApp from "../components/BotonWhatsApp";
+import { mensajes } from "../utils/whatsapp";
 import { Link } from "react-router-dom";
 import Decimal from "decimal.js";
 import ConvertirVentaModal from "../components/ConvertirVentaModal";
@@ -310,7 +312,22 @@ export default function Cotizaciones() {
                     </td>
                     <td className="p-3">
                       <div>{c.cliente_nombre}</div>
-                      <div className="text-gray-500">{c.cliente_telefono}</div>
+                      <div className="text-gray-500 flex items-center gap-1">
+                        {c.cliente_telefono}
+                        <BotonWhatsApp
+                          telefono={c.cliente_telefono}
+                          mensaje={(negocio) =>
+                            mensajes.cotizacion({
+                              cliente: c.cliente_nombre,
+                              negocio,
+                              numero: c.numero,
+                              total: c.total,
+                              vence: c.fecha_vencimiento,
+                              anticipo: c.anticipo_monto,
+                            })
+                          }
+                        />
+                      </div>
                     </td>
                     <td className="p-3 whitespace-nowrap">
                       {formatoFecha(c.fecha_emision)}

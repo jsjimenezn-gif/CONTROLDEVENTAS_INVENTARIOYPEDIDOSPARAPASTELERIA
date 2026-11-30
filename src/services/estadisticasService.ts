@@ -144,3 +144,38 @@ export async function obtenerUltimasVentas(
 
   return (data ?? []) as unknown as UltimaVenta[];
 }
+
+export interface EntregaProxima {
+  id: string;
+  numero: string;
+  cliente_nombre: string;
+  cliente_telefono: string;
+  fecha_entrega: string;
+  estado_pedido: string;
+  saldo: number;
+  venta_items: { descripcion: string; cantidad: number }[];
+}
+
+// Pedidos sin entregar con fecha hasta `hasta` (incluye los atrasados)
+export async function obtenerProximasEntregas(
+  hasta: string,
+  limite = 8
+): Promise<EntregaProxima[]> {
+  const { data, error } = await supabase
+    .from("ventas")
+    .select(
+      "id, numero, cliente_nombre, cliente_telefono, fecha_entrega, estado_pedido, saldo, venta_items(descripcion, cantidad)"
+    )
+    .eq("estado_venta", "activa")
+    .neq("estado_pedido", "entregado")
+    .not("fecha_entrega", "is", null)
+    .lte("fecha_entrega", hasta)
+    .order("fecha_entrega", { ascending: true })
+    .limit(limite);
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []) as unknown as EntregaProxima[];
+}

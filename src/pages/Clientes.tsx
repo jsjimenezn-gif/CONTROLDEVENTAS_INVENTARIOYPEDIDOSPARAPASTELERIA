@@ -1,4 +1,6 @@
 import { FormEvent, Fragment, useEffect, useMemo, useState } from "react";
+import BotonWhatsApp from "../components/BotonWhatsApp";
+import { mensajes } from "../utils/whatsapp";
 import Decimal from "decimal.js";
 import { useClientes } from "../hooks/useClientes";
 import {
@@ -514,7 +516,20 @@ export default function Clientes() {
                         <div className="text-gray-500">{c.observaciones}</div>
                       )}
                     </td>
-                    <td className="p-3 whitespace-nowrap">{c.telefono}</td>
+                    <td className="p-3 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1">
+                        {c.telefono}
+                        <BotonWhatsApp
+                          telefono={c.telefono}
+                          mensaje={(negocio) =>
+                            saldo > 0
+                              ? `${mensajes.saludo(c.nombre, negocio)}
+Te escribimos por el saldo pendiente de ${dinero(saldo)}.`
+                              : mensajes.saludo(c.nombre, negocio)
+                          }
+                        />
+                      </span>
+                    </td>
                     <td className="p-3">{c.correo ?? "-"}</td>
                     <td className="p-3">{c.direccion_entrega ?? "-"}</td>
                     <td

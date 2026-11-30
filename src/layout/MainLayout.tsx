@@ -7,11 +7,11 @@ export default function MainLayout() {
   const [menuAbierto, setMenuAbierto] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-100 lg:flex">
+    <div className="min-h-screen bg-slate-50 lg:flex">
       <Sidebar abierto={menuAbierto} onCerrar={() => setMenuAbierto(false)} />
       <div className="flex-1 min-w-0">
         <Topbar onMenu={() => setMenuAbierto(true)} />
-        <main>
+        <main className="max-w-7xl mx-auto">
           <Outlet />
         </main>
       </div>

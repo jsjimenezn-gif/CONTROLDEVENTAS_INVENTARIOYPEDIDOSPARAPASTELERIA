@@ -1,4 +1,6 @@
 import { FormEvent, Fragment, useState } from "react";
+import BotonWhatsApp from "../components/BotonWhatsApp";
+import { mensajes } from "../utils/whatsapp";
 import Decimal from "decimal.js";
 import { useConfiguracion } from "../context/ConfiguracionContext";
 import { useClientes } from "../hooks/useClientes";
@@ -838,7 +840,30 @@ export default function Ventas() {
                     </td>
                     <td className="p-3">
                       <div>{v.cliente_nombre}</div>
-                      <div className="text-gray-500">{v.cliente_telefono}</div>
+                      <div className="text-gray-500 flex items-center gap-1">
+                        {v.cliente_telefono}
+                        {!anulada && (
+                          <BotonWhatsApp
+                            telefono={v.cliente_telefono}
+                            mensaje={(negocio) =>
+                              v.saldo > 0
+                                ? mensajes.saldoPendiente({
+                                    cliente: v.cliente_nombre,
+                                    negocio,
+                                    numero: v.numero,
+                                    saldo: v.saldo,
+                                    entrega: v.fecha_entrega,
+                                  })
+                                : mensajes.entrega({
+                                    cliente: v.cliente_nombre,
+                                    negocio,
+                                    numero: v.numero,
+                                    entrega: v.fecha_entrega,
+                                  })
+                            }
+                          />
+                        )}
+                      </div>
                     </td>
                     <td className="p-3 whitespace-nowrap">{dinero(v.total)}</td>
                     <td className="p-3 whitespace-nowrap">

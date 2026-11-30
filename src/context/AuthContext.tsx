@@ -11,21 +11,64 @@ import { supabase } from "../lib/supabase";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<string | null>;
+  signIn: (
+    email: string,
+    password: string,
+    recordar?: boolean
+  ) => Promise<string | null>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// "Recordar sesión" desmarcado: la sesión dura solo mientras el navegador
+// esté abierto (sessionStorage se borra al cerrarlo).
+const TEMPORAL = "sesion_temporal";
+const VIVA = "sesion_viva";
+
+function sesionTemporalVencida(): boolean {
+  try {
+    return (
+      localStorage.getItem(TEMPORAL) === "1" &&
+      sessionStorage.getItem(VIVA) !== "1"
+    );
+  } catch {
+    return false;
+  }
+}
+
+function guardarPreferencia(recordar: boolean) {
+  try {
+    if (recordar) {
+      localStorage.removeItem(TEMPORAL);
+    } else {
+      localStorage.setItem(TEMPORAL, "1");
+      sessionStorage.setItem(VIVA, "1");
+    }
+  } catch {
+    // sin almacenamiento: se mantiene el comportamiento por defecto
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    async function iniciar() {
+      if (sesionTemporalVencida()) {
+        await supabase.auth.signOut({ scope: "local" });
+        try {
+          localStorage.removeItem(TEMPORAL);
+        } catch {
+          // sin almacenamiento: no hay preferencia que limpiar
+        }
+      }
+      const { data } = await supabase.auth.getSession();
       setSession(data.session);
       setLoading(false);
-    });
+    }
+    iniciar();
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_evento, nuevaSesion) => {
@@ -36,12 +79,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  async function signIn(email: string, password: string) {
+  async function signIn(email: string, password: string, recordar = true) {
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-    return error ? "Correo o contraseña incorrectos." : null;
+    if (error) {
+      return "Correo o contraseña incorrectos.";
+    }
+    guardarPreferencia(recordar);
+    return null;
   }
 
   async function signOut() {

@@ -1,13 +1,33 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import BotonWhatsApp from "../components/BotonWhatsApp";
+import { mensajes } from "../utils/whatsapp";
 import { Link } from "react-router-dom";
 import Decimal from "decimal.js";
+import {
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  Package,
+  ShoppingBag,
+  TriangleAlert,
+} from "lucide-react";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  PageHeader,
+  Spinner,
+  StatCard,
+} from "../components/ui";
 import { useConfiguracion } from "../context/ConfiguracionContext";
 import { useInsumos } from "../hooks/useInsumos";
 import { useRecetas } from "../hooks/useRecetas";
 import {
   LIMITE_FILAS,
   obtenerCobradoPeriodo,
+  EntregaProxima,
   obtenerPendientes,
+  obtenerProximasEntregas,
   obtenerResumenCotizaciones,
   obtenerUltimasVentas,
   obtenerVentasPeriodo,
@@ -22,10 +42,40 @@ import {
   rankingProductos,
   resumirVentas,
 } from "../utils/estadisticas";
-import { formatoFecha, hoyISO } from "../utils/fechas";
+import { formatoFecha, hoyISO, sumarDias } from "../utils/fechas";
 import { cantidadFmt, dinero } from "../utils/formato";
 import { margenBrutoPct } from "../utils/margenes";
 import { inicioMesISO, inicioSemanaISO } from "../utils/periodos";
+import { estadoStock } from "../utils/inventario";
+
+const ETIQ_PEDIDO: Record<string, string> = {
+  pendiente: "Pendiente",
+  en_preparacion: "En preparación",
+};
+
+function cuandoEntrega(
+  fecha: string,
+  hoy: string
+): { texto: string; tono: "peligro" | "aviso" | "info" | "neutro" } {
+  if (fecha < hoy) {
+    return { texto: "Atrasado", tono: "peligro" };
+  }
+  if (fecha === hoy) {
+    return { texto: "Hoy", tono: "aviso" };
+  }
+  if (fecha === sumarDias(hoy, 1)) {
+    return { texto: "Mañana", tono: "info" };
+  }
+  const [y, m, d] = fecha.split("-").map(Number);
+  return {
+    texto: new Date(y, m - 1, d).toLocaleDateString("es-PE", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    }),
+    tono: "neutro",
+  };
+}
 
 function mensajeDeError(err: unknown): string {
   return (err as { message?: string })?.message ?? "error desconocido";
@@ -51,12 +101,14 @@ function Tarjeta({
   return (
     <div
       className={
-        "rounded-lg shadow p-4 " +
-        (resaltar ? "bg-pink-50 border border-pink-200" : "bg-white")
+        "rounded-xl border shadow-card p-4 " +
+        (resaltar ? "bg-brand-50 border-brand-200" : "bg-white border-slate-200")
       }
     >
-      <p className="text-sm text-gray-600">{titulo}</p>
-      <p className="text-2xl font-bold">{valor}</p>
+      <p className="text-sm text-slate-500">{titulo}</p>
+      <p className="text-2xl font-semibold text-slate-900 tabular-nums">
+        {valor}
+      </p>
       {detalle && <p className="text-xs text-gray-500 mt-1">{detalle}</p>}
       {enlace && (
         <Link to={enlace} className="text-xs text-pink-600 mt-2 inline-block">
@@ -100,6 +152,7 @@ export default function Dashboard() {
   );
   const [pendientes, setPendientes] = useState<Pendientes | null>(null);
   const [ultimas, setUltimas] = useState<UltimaVenta[]>([]);
+  const [entregas, setEntregas] = useState<EntregaProxima[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -112,18 +165,20 @@ export default function Dashboard() {
       const minDesde = [aplicado.desde, inicioSem, inicioMes].sort()[0];
       const maxHasta = [aplicado.hasta, hoyAhora].sort().reverse()[0];
 
-      const [v, c, q, p, u] = await Promise.all([
+      const [v, c, q, p, u, en] = await Promise.all([
         obtenerVentasPeriodo(minDesde, maxHasta),
         obtenerCobradoPeriodo(aplicado.desde, aplicado.hasta),
         obtenerResumenCotizaciones(aplicado.desde, aplicado.hasta),
         obtenerPendientes(),
         obtenerUltimasVentas(5),
+        obtenerProximasEntregas(sumarDias(hoyAhora, 7)),
       ]);
       setVentas(v);
       setCobrado(c);
       setCotizaciones(q);
       setPendientes(p);
       setUltimas(u);
+      setEntregas(en);
     } catch (err) {
       setError(mensajeDeError(err));
     } finally {
@@ -197,50 +252,192 @@ export default function Dashboard() {
 
   const stockBajo = useMemo(
     () =>
-      insumos.filter(
-        (i) =>
-          i.stock_actual !== null &&
-          i.stock_minimo !== null &&
-          i.stock_actual <= i.stock_minimo
-      ),
+      insumos.filter((i) => {
+        const e = estadoStock(i);
+        return e === "bajo" || e === "agotado";
+      }),
     [insumos]
   );
 
   if (loading) {
-    return <h2 className="p-6">Cargando panel...</h2>;
+    return <Spinner texto="Cargando panel..." />;
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <h1 className="text-3xl font-bold">Dashboard</h1>
+    <div className="p-4 sm:p-6 space-y-6">
+      <PageHeader
+        titulo={`Hola${config?.nombre_comercial ? ", " + config.nombre_comercial : ""}`}
+        descripcion={new Date().toLocaleDateString("es-PE", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        })}
+      />
 
       {error && (
         <p className="text-red-600">No se pudo cargar el panel: {error}</p>
       )}
 
       <div className="grid sm:grid-cols-3 gap-4">
-        <Tarjeta
+        <StatCard
           titulo="Ventas de hoy"
           valor={dinero(resumenHoy.totalVentas)}
           detalle={`${resumenHoy.cantidad} venta(s)`}
+          icono={ShoppingBag}
+          tono="marca"
         />
-        <Tarjeta
+        <StatCard
           titulo="Ventas de la semana"
           valor={dinero(resumenSemana.totalVentas)}
           detalle={`${resumenSemana.cantidad} venta(s) desde el lunes`}
+          icono={CalendarDays}
+          tono="info"
         />
-        <Tarjeta
+        <StatCard
           titulo="Ventas del mes"
           valor={dinero(resumenMes.totalVentas)}
           detalle={`${resumenMes.cantidad} venta(s)`}
+          icono={CalendarRange}
+          tono="exito"
           enlace="/ventas"
           textoEnlace="Ver ventas"
         />
       </div>
 
+      <div className="grid lg:grid-cols-3 gap-6">
+        <Card
+          className="lg:col-span-2"
+          titulo={
+            <span className="flex items-center gap-2">
+              <CalendarClock size={18} className="text-brand-600" />
+              Próximas entregas
+            </span>
+          }
+          accion={
+            <Link
+              to="/ventas"
+              className="text-xs font-medium text-brand-600 hover:text-brand-700"
+            >
+              Ver pedidos →
+            </Link>
+          }
+        >
+          {entregas.length === 0 ? (
+            <EmptyState
+              icono={CalendarClock}
+              titulo="Sin entregas en los próximos 7 días"
+              texto="Los pedidos con fecha de entrega aparecerán aquí."
+            />
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {entregas.map((e) => {
+                const c = cuandoEntrega(e.fecha_entrega, hoy);
+                return (
+                  <li
+                    key={e.id}
+                    className="py-3 flex items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-slate-900 truncate">
+                        {e.cliente_nombre}
+                        <span className="ml-2 text-xs font-normal text-slate-400">
+                          {e.numero}
+                        </span>
+                      </p>
+                      <p className="text-sm text-slate-500 truncate">
+                        {e.venta_items
+                          .map(
+                            (i) => `${cantidadFmt(i.cantidad)} × ${i.descripcion}`
+                          )
+                          .join(", ") || "Sin productos"}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                      <span className="flex items-center gap-1">
+                        <BotonWhatsApp
+                          telefono={e.cliente_telefono}
+                          mensaje={(negocio) =>
+                            e.saldo > 0
+                              ? mensajes.saldoPendiente({
+                                  cliente: e.cliente_nombre,
+                                  negocio,
+                                  numero: e.numero,
+                                  saldo: e.saldo,
+                                  entrega: e.fecha_entrega,
+                                })
+                              : mensajes.entrega({
+                                  cliente: e.cliente_nombre,
+                                  negocio,
+                                  numero: e.numero,
+                                  entrega: e.fecha_entrega,
+                                })
+                          }
+                        />
+                        <Badge tono={c.tono}>{c.texto}</Badge>
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        {ETIQ_PEDIDO[e.estado_pedido] ?? e.estado_pedido}
+                        {e.saldo > 0 && ` · debe ${dinero(e.saldo)}`}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
+        <Card
+          titulo={
+            <span className="flex items-center gap-2">
+              <TriangleAlert size={18} className="text-amber-500" />
+              Alertas de stock
+            </span>
+          }
+          accion={
+            <Link
+              to="/inventario"
+              className="text-xs font-medium text-brand-600 hover:text-brand-700"
+            >
+              Inventario →
+            </Link>
+          }
+        >
+          {!config?.control_inventario ? (
+            <p className="text-sm text-slate-500">
+              El control de inventario está desactivado. Puedes activarlo en
+              Configuración.
+            </p>
+          ) : stockBajo.length === 0 ? (
+            <EmptyState
+              icono={Package}
+              titulo="Todo en orden"
+              texto="Ningún insumo está por debajo de su stock mínimo."
+            />
+          ) : (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {stockBajo.map((i) => (
+                <li key={i.id} className="py-2 flex justify-between gap-3">
+                  <span>{i.nombre}</span>
+                  <Badge
+                    tono={estadoStock(i) === "agotado" ? "peligro" : "aviso"}
+                  >
+                    {estadoStock(i) === "agotado"
+                      ? "Agotado"
+                      : `${cantidadFmt(i.stock_actual ?? 0)} / ${cantidadFmt(
+                          i.stock_minimo ?? 0
+                        )} ${i.unidad_base}`}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
       <form
         onSubmit={aplicar}
-        className="bg-white p-4 rounded-lg shadow flex flex-wrap gap-3 items-end"
+        className="bg-white p-4 rounded-xl border border-slate-200 shadow-card flex flex-wrap gap-3 items-end"
       >
         <div>
           <label className="block text-xs text-gray-500">Desde</label>
@@ -382,7 +579,7 @@ export default function Dashboard() {
       )}
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow p-4">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-card p-4">
           <h2 className="text-lg font-bold mb-2">Productos más vendidos</h2>
           {ranking.length === 0 ? (
             <p className="text-sm text-gray-500">
@@ -412,7 +609,7 @@ export default function Dashboard() {
           )}
         </div>
 
-        <div className="bg-white rounded-lg shadow p-4">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-card p-4">
           <h2 className="text-lg font-bold mb-2">
             Recetas con mayor margen de ganancia
           </h2>
@@ -454,8 +651,8 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow p-4">
+      <div className="grid gap-6">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-card p-4">
           <h2 className="text-lg font-bold mb-2">Últimas ventas</h2>
           {ultimas.length === 0 ? (
             <p className="text-sm text-gray-500">Aún no hay ventas.</p>
@@ -494,31 +691,6 @@ export default function Dashboard() {
                 ))}
               </tbody>
             </table>
-          )}
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-4">
-          <h2 className="text-lg font-bold mb-2">Alertas de stock</h2>
-          {!config?.control_inventario ? (
-            <p className="text-sm text-gray-500">
-              El control de inventario está desactivado. Puedes activarlo en
-              Configuración.
-            </p>
-          ) : stockBajo.length === 0 ? (
-            <p className="text-sm text-gray-500">
-              No hay insumos por debajo de su stock mínimo.
-            </p>
-          ) : (
-            <ul className="text-sm space-y-1">
-              {stockBajo.map((i) => (
-                <li key={i.id} className="flex justify-between">
-                  <span>{i.nombre}</span>
-                  <span className="text-red-600">
-                    {i.stock_actual} / mínimo {i.stock_minimo} {i.unidad_base}
-                  </span>
-                </li>
-              ))}
-            </ul>
           )}
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { FormEvent, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useInsumos } from "../hooks/useInsumos";
 import {
   actualizarInsumo,
@@ -359,7 +360,7 @@ export default function Insumos() {
 
             <div>
               <label className="block text-sm font-medium mb-1">
-                Stock actual (opcional)
+                Stock actual en {UNIDAD_BASE[form.unidad_compra]} (opcional)
               </label>
               <input
                 type="number"
@@ -373,7 +374,7 @@ export default function Insumos() {
 
             <div>
               <label className="block text-sm font-medium mb-1">
-                Stock mínimo (opcional)
+                Stock mínimo en {UNIDAD_BASE[form.unidad_compra]} (opcional)
               </label>
               <input
                 type="number"
@@ -396,6 +397,14 @@ export default function Insumos() {
               />
             </div>
           </div>
+
+          <p className="text-xs text-gray-500">
+            Para registrar compras, mermas o producción usa la sección{" "}
+            <Link to="/inventario" className="text-pink-600 underline">
+              Inventario
+            </Link>
+            : así cada cambio de stock queda en el historial.
+          </p>
 
           {costoPrevio !== null && (
             <p className="text-sm bg-pink-50 border border-pink-200 rounded p-3">

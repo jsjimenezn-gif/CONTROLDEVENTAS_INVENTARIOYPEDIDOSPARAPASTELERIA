@@ -1,22 +1,7 @@
 import { NavLink } from "react-router-dom";
+import { CakeSlice, X } from "lucide-react";
 import { useConfiguracion } from "../context/ConfiguracionContext";
-
-const ENLACES: { ruta: string; texto: string }[] = [
-  { ruta: "/", texto: "🏠 Dashboard" },
-  { ruta: "/insumos", texto: "🥚 Insumos" },
-  { ruta: "/adicionales", texto: "🎀 Adicionales" },
-  { ruta: "/recetas", texto: "📖 Recetas" },
-  { ruta: "/calculadora", texto: "🧮 Calculadora" },
-  { ruta: "/precios", texto: "💵 Precios de venta" },
-  { ruta: "/clientes", texto: "🙋 Clientes" },
-  { ruta: "/cotizaciones", texto: "📝 Cotizaciones" },
-  { ruta: "/ventas", texto: "💰 Ventas" },
-  { ruta: "/inventario", texto: "📦 Inventario" },
-  { ruta: "/gastos", texto: "🧾 Gastos" },
-  { ruta: "/reportes", texto: "📊 Reportes" },
-  { ruta: "/usuarios", texto: "👥 Usuarios" },
-  { ruta: "/configuracion", texto: "⚙️ Configuración" },
-];
+import { MENU } from "./navegacion";
 
 interface Props {
   abierto: boolean;
@@ -31,59 +16,73 @@ export default function Sidebar({ abierto, onCerrar }: Props) {
     <>
       {abierto && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-40 z-30 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
           onClick={onCerrar}
         />
       )}
 
       <aside
         className={
-          "fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-md overflow-y-auto transform transition-transform lg:static lg:translate-x-0 lg:z-auto lg:flex-shrink-0 " +
+          "fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transform transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:z-auto lg:flex-shrink-0 " +
           (abierto ? "translate-x-0" : "-translate-x-full")
         }
       >
-        <div className="p-6 flex items-center gap-3 text-2xl font-bold text-pink-600">
-          {cargando ? (
-            <span className="invisible">🍰</span>
-          ) : (
+        <div className="h-16 px-5 flex items-center gap-3 border-b border-slate-100">
+          {!cargando && (
             <>
               {config?.logo_url ? (
                 <img
                   src={config.logo_url}
-                  alt={nombre}
-                  className="h-10 w-10 object-contain"
+                  alt=""
+                  className="h-9 w-9 rounded-lg object-contain"
                 />
               ) : (
-                <span>🍰</span>
+                <span className="h-9 w-9 rounded-lg bg-brand-600 text-white flex items-center justify-center">
+                  <CakeSlice size={20} />
+                </span>
               )}
-              <span className="flex-1">{nombre}</span>
+              <span className="flex-1 font-bold text-slate-900 truncate">
+                {nombre}
+              </span>
             </>
           )}
           <button
             onClick={onCerrar}
-            className="lg:hidden text-gray-500 text-xl px-2"
+            className="lg:hidden text-slate-400 hover:text-slate-600 p-1 ml-auto"
             aria-label="Cerrar menú"
           >
-            ✕
+            <X size={20} />
           </button>
         </div>
 
-        <nav className="flex flex-col gap-1 p-4">
-          {ENLACES.map((e) => (
-            <NavLink
-              key={e.ruta}
-              to={e.ruta}
-              end={e.ruta === "/"}
-              onClick={onCerrar}
-              className={({ isActive }) =>
-                "block rounded-lg px-3 py-2 " +
-                (isActive
-                  ? "bg-pink-50 text-pink-700 font-medium"
-                  : "text-gray-700 hover:bg-gray-50")
-              }
-            >
-              {e.texto}
-            </NavLink>
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+          {MENU.map((grupo) => (
+            <div key={grupo.titulo || "inicio"}>
+              {grupo.titulo && (
+                <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  {grupo.titulo}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {grupo.enlaces.map(({ ruta, texto, icono: Icono }) => (
+                  <NavLink
+                    key={ruta}
+                    to={ruta}
+                    end={ruta === "/"}
+                    onClick={onCerrar}
+                    className={({ isActive }) =>
+                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors " +
+                      (isActive
+                        ? "bg-brand-50 text-brand-700 font-medium"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
+                    }
+                  >
+                    <Icono size={18} />
+                    {texto}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
       </aside>

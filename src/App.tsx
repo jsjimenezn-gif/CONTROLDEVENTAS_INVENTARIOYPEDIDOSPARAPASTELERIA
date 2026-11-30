@@ -1,91 +1,64 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-} from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import Recetas from "./pages/Recetas";
-import Ventas from "./pages/Ventas";
 import MainLayout from "./layout/MainLayout";
-import Inventario from "./pages/Inventario";
-import Reportes from "./pages/Reportes";
-import Usuarios from "./pages/Usuarios";
-import Insumos from "./pages/Insumos";
-import Calculadora from "./pages/Calculadora";
-import Adicionales from "./pages/Adicionales";
-import PreciosVenta from "./pages/PreciosVenta";
 import { ConfiguracionProvider } from "./context/ConfiguracionContext";
-import Configuracion from "./pages/Configuracion";
-import Clientes from "./pages/Clientes";
-import Cotizaciones from "./pages/Cotizaciones";
-import Gastos from "./pages/Gastos";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { Spinner } from "./components/ui";
+
+// Cada pantalla se descarga solo cuando se abre: la app carga más rápido
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Recetas = lazy(() => import("./pages/Recetas"));
+const Ventas = lazy(() => import("./pages/Ventas"));
+const Inventario = lazy(() => import("./pages/Inventario"));
+const Reportes = lazy(() => import("./pages/Reportes"));
+const Usuarios = lazy(() => import("./pages/Usuarios"));
+const Insumos = lazy(() => import("./pages/Insumos"));
+const Calculadora = lazy(() => import("./pages/Calculadora"));
+const Adicionales = lazy(() => import("./pages/Adicionales"));
+const PreciosVenta = lazy(() => import("./pages/PreciosVenta"));
+const Configuracion = lazy(() => import("./pages/Configuracion"));
+const Clientes = lazy(() => import("./pages/Clientes"));
+const Cotizaciones = lazy(() => import("./pages/Cotizaciones"));
+const Gastos = lazy(() => import("./pages/Gastos"));
 
 function App() {
   return (
     <AuthProvider>
       <ConfiguracionProvider>
-      <BrowserRouter>
-      <Routes>
+        <BrowserRouter>
+          <Suspense fallback={<Spinner />}>
+            <Routes>
+              <Route path="/login" element={<Login />} />
 
-  <Route path="/login" element={<Login />} />
-
-  <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-
-  <Route path="/insumos" element={<Insumos />} />  
-
-  <Route path="/calculadora" element={<Calculadora />} />
-
-  <Route path="/adicionales" element={<Adicionales />} />
-  
-  <Route path="/precios" element={<PreciosVenta />} />
-
-  <Route path="/configuracion" element={<Configuracion />} />
-
-  <Route path="/clientes" element={<Clientes />} />
-
-  <Route path="/cotizaciones" element={<Cotizaciones />} />
-
-  <Route path="/gastos" element={<Gastos />} />
-  
-    <Route
-     path="/inventario"
-    element={<Inventario />}
-    />
-
-    <Route
-    path="/reportes"
-    element={<Reportes />}
-    />
-
-    <Route
-    path="/usuarios"
-  element={<Usuarios />}
-    />
-
-    <Route
-      path="/"
-      element={<Dashboard />}
-    />
-
-    <Route
-      path="/recetas"
-      element={<Recetas />}
-    />
-
-    <Route
-      path="/ventas"
-      element={<Ventas />}
-    />
-
-  </Route>
-
-</Routes>
-    </BrowserRouter>
-    </ConfiguracionProvider>
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <MainLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/cotizaciones" element={<Cotizaciones />} />
+                <Route path="/ventas" element={<Ventas />} />
+                <Route path="/clientes" element={<Clientes />} />
+                <Route path="/recetas" element={<Recetas />} />
+                <Route path="/inventario" element={<Inventario />} />
+                <Route path="/insumos" element={<Insumos />} />
+                <Route path="/adicionales" element={<Adicionales />} />
+                <Route path="/calculadora" element={<Calculadora />} />
+                <Route path="/precios" element={<PreciosVenta />} />
+                <Route path="/gastos" element={<Gastos />} />
+                <Route path="/reportes" element={<Reportes />} />
+                <Route path="/usuarios" element={<Usuarios />} />
+                <Route path="/configuracion" element={<Configuracion />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </ConfiguracionProvider>
     </AuthProvider>
   );
 }
