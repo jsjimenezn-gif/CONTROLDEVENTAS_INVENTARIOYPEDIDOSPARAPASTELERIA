@@ -1,6 +1,6 @@
 # DELIMILI - Sistema de gestión de pastelería
 
-![CI](https://github.com/jsjimenezn-gif/delimili/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/jsjimenezn-gif/CONTROLDEVENTAS_INVENTARIOYPEDIDOSPARAPASTELERIA/actions/workflows/ci.yml/badge.svg)
 
 Aplicación web para controlar el negocio de una pastelería: **recetas y costos**, cotizaciones en PDF,
 clientes, ventas con pagos, gastos y reportes de ganancias. Funciona en computador, tableta y celular.
