@@ -24,6 +24,7 @@ import {
   abrirPdfCotizacion,
   descargarPdfCotizacion,
 } from "../utils/pdfCotizacion";
+import { AvisoFlotante } from "../components/ui";
 
 const ETIQUETAS: Record<EstadoCotizacion, string> = {
   borrador: "Borrador",
@@ -252,7 +253,7 @@ export default function Cotizaciones() {
           No se pudieron cargar las cotizaciones: {error}
         </p>
       )}
-      {mensaje && <p className="mb-4 text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <input

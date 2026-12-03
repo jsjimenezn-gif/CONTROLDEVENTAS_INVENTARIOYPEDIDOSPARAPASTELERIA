@@ -15,6 +15,7 @@ import { calcularCostosReceta, costoIngrediente } from "../utils/costos";
 import { precioObjetivo } from "../utils/precios";
 import RecetaIngredientes from "../components/RecetaIngredientes";
 import { gananciaUnitaria, margenBrutoPct } from "../utils/margenes";
+import { AvisoFlotante } from "../components/ui";
 
 interface FilaIngrediente {
   insumo_id: string;
@@ -431,7 +432,7 @@ export default function Recetas() {
           No se pudieron cargar las recetas: {error}
         </p>
       )}
-      {mensaje && <p className="mb-4 text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       {mostrarForm && (
         <div className="bg-white p-6 rounded-lg shadow mb-6 space-y-6">

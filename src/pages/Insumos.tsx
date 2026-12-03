@@ -9,6 +9,7 @@ import {
 import { Insumo, InsumoForm, UnidadCompra } from "../types/insumo";
 import { UNIDAD_BASE } from "../utils/conversiones";
 import { costoUnitarioInsumo } from "../utils/costos";
+import { AvisoFlotante } from "../components/ui";
 
 interface FormState {
   nombre: string;
@@ -255,7 +256,7 @@ export default function Insumos() {
           No se pudieron cargar los insumos: {error}
         </p>
       )}
-      {mensaje && <p className="mb-4 text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       {mostrarForm && (
         <form

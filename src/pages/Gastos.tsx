@@ -12,6 +12,7 @@ import { formatoFecha, hoyISO } from "../utils/fechas";
 import { aNumero, dinero } from "../utils/formato";
 import { gastosPorCategoria, totalGastos } from "../utils/gastos";
 import { inicioMesISO } from "../utils/periodos";
+import { AvisoFlotante } from "../components/ui";
 
 interface FormState {
   fecha: string;
@@ -284,7 +285,7 @@ export default function Gastos() {
       {error && (
         <p className="text-red-600">No se pudieron cargar los gastos: {error}</p>
       )}
-      {mensaje && <p className="text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       {mostrarForm && (
         <form

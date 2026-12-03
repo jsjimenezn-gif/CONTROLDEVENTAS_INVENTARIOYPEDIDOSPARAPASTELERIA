@@ -42,6 +42,7 @@ import {
   serieTemporal,
   variacionPct,
 } from "../utils/reportes";
+import { AvisoFlotante } from "../components/ui";
 
 interface Aplicado {
   desde: string;
@@ -496,7 +497,7 @@ export default function Reportes() {
       {error && (
         <p className="text-red-600">No se pudo cargar el reporte: {error}</p>
       )}
-      {mensaje && <p className="text-red-600">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} tono="error" />
 
       <form
         onSubmit={aplicar}

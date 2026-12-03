@@ -16,6 +16,7 @@ import {
 import { Cliente, ClienteDatos } from "../types/cliente";
 import { formatoFecha } from "../utils/fechas";
 import { dinero } from "../utils/formato";
+import { AvisoFlotante } from "../components/ui";
 
 interface FormState {
   nombre: string;
@@ -387,7 +388,7 @@ export default function Clientes() {
           No se pudieron cargar los clientes: {error}
         </p>
       )}
-      {mensaje && <p className="mb-4 text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       {mostrarForm && (
         <form

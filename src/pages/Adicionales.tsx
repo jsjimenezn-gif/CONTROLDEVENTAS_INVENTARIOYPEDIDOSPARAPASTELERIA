@@ -8,6 +8,7 @@ import {
 import { Adicional, AdicionalDatos } from "../types/adicional";
 import { aNumero, dinero } from "../utils/formato";
 import { gananciaUnitaria, margenBrutoPct } from "../utils/margenes";
+import { AvisoFlotante } from "../components/ui";
 
 interface FormState {
   nombre: string;
@@ -175,7 +176,7 @@ export default function Adicionales() {
           No se pudieron cargar los adicionales: {error}
         </p>
       )}
-      {mensaje && <p className="mb-4 text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       {mostrarForm && (
         <form

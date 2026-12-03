@@ -29,6 +29,7 @@ import {
   gananciaBrutaVenta,
   margenBrutoVenta,
 } from "../utils/ventas";
+import { AvisoFlotante } from "../components/ui";
 
 const TAMANO = 15;
 
@@ -661,7 +662,7 @@ export default function Ventas() {
           No se pudieron cargar las ventas: {error}
         </p>
       )}
-      {mensaje && <p className="mb-4 text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       <form
         onSubmit={aplicar}

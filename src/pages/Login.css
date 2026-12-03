@@ -1,0 +1,173 @@
+/* Pantalla de ingreso "Recetario": cuaderno de recetas abierto sobre un mantel */
+
+.login-mantel {
+  min-height: 100dvh;
+  background-color: #fbeef0;
+  background-image: linear-gradient(90deg, rgba(222, 71, 123, 0.16) 50%, transparent 50%),
+    linear-gradient(rgba(222, 71, 123, 0.16) 50%, transparent 50%);
+  background-size: 56px 56px;
+}
+
+.login-libro {
+  filter: drop-shadow(0 34px 40px rgba(84, 44, 32, 0.35));
+}
+
+.login-pagina {
+  background: #fffaf4;
+}
+
+/* Página del formulario: renglones de cuaderno */
+.login-renglones {
+  background-image: repeating-linear-gradient(#fffaf4 0 33px, #f4d6dd 33px 34px);
+}
+
+/* Sombra del lomo hacia el centro del cuaderno */
+@media (min-width: 1024px) {
+  .login-pagina-izq {
+    background: linear-gradient(90deg, #fffaf4 88%, #f1e6dc);
+  }
+  .login-renglones {
+    background-image: linear-gradient(90deg, #f1e6dc, transparent 12%),
+      repeating-linear-gradient(#fffaf4 0 33px, #f4d6dd 33px 34px);
+  }
+  /* Margen rosa del cuaderno (en celular chocaría con los campos) */
+  .login-renglones::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 64px;
+    border-left: 2px solid rgba(222, 71, 123, 0.3);
+  }
+}
+
+/* Anillos del espiral */
+.login-espiral {
+  background: radial-gradient(
+      circle at 50% 50%,
+      transparent 6px,
+      #b9a7a0 6.5px,
+      #d9cbc4 9px,
+      transparent 9.5px
+    )
+    0 0 / 34px 36px repeat-y;
+}
+
+/* Recortes de la foto (930 x 917): solo el logo o solo la torta */
+/* La imagen se asigna en Login.tsx (FOTO): las rutas de public/ no pasan por el CSS */
+.login-logo,
+.login-torta {
+  background-repeat: no-repeat;
+}
+.login-logo {
+  aspect-ratio: 645 / 345;
+  background-size: 144.2% auto;
+  background-position: 68.4% 0.9%;
+  background-color: #f8d6dc;
+  border: 6px solid #fff;
+  border-radius: 22px;
+  box-shadow: 0 14px 28px -14px rgba(84, 44, 32, 0.45);
+}
+.login-torta {
+  aspect-ratio: 870 / 587;
+  background-size: 106.9% auto;
+  background-position: 33.3% 100%;
+}
+
+.login-cinta {
+  position: absolute;
+  top: -14px;
+  width: 30%;
+  height: 28px;
+  background: rgba(240, 150, 175, 0.75);
+}
+
+/* Animaciones de entrada: el cuaderno aparece, la polaroid "cae" y se pega */
+@keyframes login-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes login-polaroid {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) rotate(8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(4px) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
+@keyframes login-pegar {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(var(--giro, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(var(--giro, 0deg));
+  }
+}
+.login-anim-libro {
+  animation: login-aparecer 0.6s ease-out both;
+}
+.login-anim-polaroid {
+  transform: rotate(-4deg);
+  animation: login-polaroid 0.9s 0.35s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.login-anim-sticker {
+  transform: rotate(var(--giro, 0deg));
+  animation: login-pegar 0.45s 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.login-anim-form > * {
+  animation: login-aparecer 0.5s ease-out both;
+}
+.login-anim-form > *:nth-child(2) { animation-delay: 0.15s; }
+.login-anim-form > *:nth-child(3) { animation-delay: 0.22s; }
+.login-anim-form > *:nth-child(4) { animation-delay: 0.3s; }
+.login-anim-form > *:nth-child(5) { animation-delay: 0.38s; }
+
+/* Al ingresar: el ✓ aparece y el cuaderno se cierra hacia el centro */
+@keyframes login-check {
+  from {
+    transform: scale(0) rotate(-45deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes login-cerrar {
+  0%,
+  35% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1400px) rotateY(-12deg) scale(0.9) translateY(10px);
+  }
+}
+.login-anim-check {
+  animation: login-check 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.login-anim-cerrar {
+  animation: login-cerrar 0.9s ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-anim-libro,
+  .login-anim-polaroid,
+  .login-anim-sticker,
+  .login-anim-form > * {
+    animation: none;
+  }
+}

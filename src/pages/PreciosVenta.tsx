@@ -9,6 +9,7 @@ import { calcularCostosReceta } from "../utils/costos";
 import { precioObjetivo } from "../utils/precios";
 import { gananciaUnitaria, margenBrutoPct } from "../utils/margenes";
 import { aNumero, dinero } from "../utils/formato";
+import { AvisoFlotante } from "../components/ui";
 
 interface EscalaForm {
   clave: number;
@@ -224,7 +225,7 @@ export default function PreciosVenta() {
           No se pudieron cargar las recetas: {error}
         </p>
       )}
-      {mensaje && <p className="text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       <div className="bg-white p-6 rounded-lg shadow max-w-xl">
         <label className="block text-sm font-medium mb-1">Receta</label>

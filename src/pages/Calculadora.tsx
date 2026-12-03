@@ -7,6 +7,7 @@ import { Adicional } from "../types/adicional";
 import { AdicionalPedido, calcularProduccion } from "../utils/produccion";
 import { Escala, escalaAplicable, precioPorCantidad } from "../utils/escalas";
 import { aNumero, cantidadFmt, costoFmt, dinero } from "../utils/formato";
+import { AvisoFlotante } from "../components/ui";
 
 interface AdicionalForm {
   clave: number;
@@ -210,7 +211,7 @@ export default function Calculadora() {
           No se pudieron cargar las recetas: {error}
         </p>
       )}
-      {mensaje && <p className="text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       <div className="bg-white p-6 rounded-lg shadow grid md:grid-cols-2 gap-4">
         <div>

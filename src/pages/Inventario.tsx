@@ -25,6 +25,7 @@ import {
   PageHeader,
   Spinner,
   StatCard,
+  AvisoFlotante,
 } from "../components/ui";
 import { useConfiguracion } from "../context/ConfiguracionContext";
 import { useInsumos } from "../hooks/useInsumos";
@@ -143,16 +144,7 @@ export default function Inventario() {
         {error && (
           <Aviso tono="peligro">No se pudo cargar el inventario: {error}</Aviso>
         )}
-        {mensaje && (
-          <Aviso tono="exito">
-            <div className="flex justify-between gap-3">
-              <span>{mensaje}</span>
-              <button onClick={() => setMensaje(null)} aria-label="Cerrar">
-                ✕
-              </button>
-            </div>
-          </Aviso>
-        )}
+        <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} tono="exito" />
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

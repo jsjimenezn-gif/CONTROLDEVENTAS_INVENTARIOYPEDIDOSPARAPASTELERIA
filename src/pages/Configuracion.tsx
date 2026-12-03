@@ -6,6 +6,7 @@ import {
 } from "../services/configuracionService";
 import { Configuracion, ConfiguracionDatos } from "../types/configuracion";
 import { aNumero } from "../utils/formato";
+import { AvisoFlotante } from "../components/ui";
 
 interface FormState {
   nombre_comercial: string;
@@ -211,7 +212,7 @@ export default function ConfiguracionEmpresa() {
     <div className="p-6 max-w-4xl">
       <h1 className="text-3xl font-bold mb-6">Configuración</h1>
 
-      {mensaje && <p className="mb-4 text-green-700">{mensaje}</p>}
+      <AvisoFlotante mensaje={mensaje} onCerrar={() => setMensaje(null)} />
 
       <form onSubmit={guardar} className="space-y-6">
         <section className="bg-white p-6 rounded-lg shadow space-y-4">

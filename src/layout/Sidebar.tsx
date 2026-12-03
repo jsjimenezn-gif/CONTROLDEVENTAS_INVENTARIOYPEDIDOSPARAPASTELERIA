@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import { CakeSlice, X } from "lucide-react";
 import { useConfiguracion } from "../context/ConfiguracionContext";
 import { MENU } from "./navegacion";
@@ -8,9 +9,43 @@ interface Props {
   onCerrar: () => void;
 }
 
+// Resaltado rosa que se desliza hasta la opción activa del menú
+function useIndicador() {
+  const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const [estilo, setEstilo] = useState<CSSProperties>({ opacity: 0 });
+  const primeraVez = useRef(true);
+
+  useLayoutEffect(() => {
+    function medir() {
+      const activo = navRef.current?.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!activo) {
+        setEstilo({ opacity: 0 });
+        return;
+      }
+      setEstilo({
+        opacity: 1,
+        top: activo.offsetTop,
+        left: activo.offsetLeft,
+        width: activo.offsetWidth,
+        height: activo.offsetHeight,
+        // La primera vez aparece en su sitio, sin deslizarse desde arriba
+        transition: primeraVez.current ? "none" : undefined,
+      });
+      primeraVez.current = false;
+    }
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [pathname]);
+
+  return { navRef, estilo };
+}
+
 export default function Sidebar({ abierto, onCerrar }: Props) {
   const { config, cargando } = useConfiguracion();
   const nombre = config?.nombre_comercial ?? "Mi Pastelería";
+  const { navRef, estilo } = useIndicador();
 
   return (
     <>
@@ -55,7 +90,7 @@ export default function Sidebar({ abierto, onCerrar }: Props) {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <nav ref={navRef} className="relative flex-1 overflow-y-auto px-3 py-4 space-y-5">
           {MENU.map((grupo) => (
             <div key={grupo.titulo || "inicio"}>
               {grupo.titulo && (
@@ -71,9 +106,9 @@ export default function Sidebar({ abierto, onCerrar }: Props) {
                     end={ruta === "/"}
                     onClick={onCerrar}
                     className={({ isActive }) =>
-                      "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors " +
+                      "relative z-10 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors " +
                       (isActive
-                        ? "bg-brand-50 text-brand-700 font-medium"
+                        ? "text-brand-700 font-medium"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
                     }
                   >
@@ -84,6 +119,12 @@ export default function Sidebar({ abierto, onCerrar }: Props) {
               </div>
             </div>
           ))}
+          {/* Va al final para no alterar el espaciado entre grupos; los enlaces (z-10) quedan encima */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute !m-0 rounded-lg bg-brand-50 transition-all duration-300 ease-out motion-reduce:transition-none"
+            style={estilo}
+          />
         </nav>
       </aside>
     </>

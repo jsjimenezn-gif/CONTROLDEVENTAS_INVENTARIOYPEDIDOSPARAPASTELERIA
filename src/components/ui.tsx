@@ -1,8 +1,9 @@
 // Componentes visuales reutilizables. Las pantallas nuevas los usan para
 // verse iguales; las antiguas se pueden ir migrando poco a poco.
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LucideIcon, X } from "lucide-react";
+import { CircleAlert, CircleCheck, LucideIcon, X } from "lucide-react";
+import { formatearNumero, frenado, separarNumero } from "../utils/numeroAnimado";
 
 function unir(...clases: (string | false | null | undefined)[]): string {
   return clases.filter(Boolean).join(" ");
@@ -61,6 +62,44 @@ export function Card({
   );
 }
 
+// Muestra un valor ya formateado ("S/ 1,234.50") contando hacia arriba
+// desde el valor anterior (0 la primera vez).
+function NumeroAnimado({ texto, duracion = 800 }: { texto: string; duracion?: number }) {
+  const [mostrado, setMostrado] = useState(texto);
+  const anterior = useRef(0);
+
+  useEffect(() => {
+    const partes = separarNumero(texto);
+    const sinMovimiento = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!partes || sinMovimiento) {
+      setMostrado(texto);
+      return;
+    }
+    const desde = anterior.current;
+    const hasta = partes.numero;
+    anterior.current = hasta;
+    if (desde === hasta) {
+      setMostrado(texto);
+      return;
+    }
+    let cuadro = 0;
+    const inicio = performance.now();
+    function paso(ahora: number) {
+      const t = (ahora - inicio) / duracion;
+      if (t >= 1) {
+        setMostrado(texto);
+        return;
+      }
+      setMostrado(formatearNumero(partes!, desde + (hasta - desde) * frenado(t)));
+      cuadro = requestAnimationFrame(paso);
+    }
+    cuadro = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(cuadro);
+  }, [texto, duracion]);
+
+  return <>{mostrado}</>;
+}
+
 type Tono = "neutro" | "marca" | "exito" | "aviso" | "peligro" | "info";
 
 const TONO_ICONO: Record<Tono, string> = {
@@ -90,7 +129,7 @@ export function StatCard({
   textoEnlace?: string;
 }) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-card p-4 flex gap-3">
+    <div className="bg-white rounded-xl border border-slate-200 shadow-card p-4 flex gap-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none">
       {Icono && (
         <div
           className={unir(
@@ -104,7 +143,7 @@ export function StatCard({
       <div className="min-w-0">
         <p className="text-sm text-slate-500">{titulo}</p>
         <p className="text-2xl font-semibold text-slate-900 tabular-nums">
-          {valor}
+          <NumeroAnimado texto={valor} />
         </p>
         {detalle && <p className="text-xs text-slate-500 mt-0.5">{detalle}</p>}
         {enlace && (
@@ -290,6 +329,76 @@ export function Aviso({
   return (
     <div className={unir("border rounded-lg px-4 py-3 text-sm", clases)}>
       {children}
+    </div>
+  );
+}
+
+// Aviso flotante (esquina superior derecha) para confirmar o avisar algo.
+// Entra deslizándose y se cierra solo; la barra inferior muestra el tiempo.
+export function AvisoFlotante({
+  mensaje,
+  onCerrar,
+  tono,
+  duracion = 4500,
+}: {
+  mensaje: string | null;
+  onCerrar: () => void;
+  // Si no se indica, se deduce del texto ("No se pudo...", "Revisa..." = error)
+  tono?: "exito" | "error";
+  duracion?: number;
+}) {
+  const cerrarRef = useRef(onCerrar);
+  cerrarRef.current = onCerrar;
+
+  useEffect(() => {
+    if (!mensaje) {
+      return;
+    }
+    const t = window.setTimeout(() => cerrarRef.current(), duracion);
+    return () => window.clearTimeout(t);
+  }, [mensaje, duracion]);
+
+  if (!mensaje) {
+    return null;
+  }
+  const esError =
+    tono === "error" ||
+    (!tono && /^(no se pudo|error|escribe|revisa|indica|selecciona)/i.test(mensaje.trim()));
+  const Icono = esError ? CircleAlert : CircleCheck;
+
+  return (
+    <div className="fixed right-4 top-4 z-[60] w-[min(92vw,380px)]" role="status" aria-live="polite">
+      <div
+        key={mensaje}
+        className={unir(
+          "anim-aviso relative overflow-hidden rounded-xl border bg-white shadow-lg",
+          esError ? "border-red-200" : "border-emerald-200"
+        )}
+      >
+        <div className="flex items-start gap-3 px-4 py-3">
+          <Icono
+            size={20}
+            className={unir("mt-0.5 flex-shrink-0", esError ? "text-red-600" : "text-emerald-600")}
+          />
+          <p className="flex-1 text-sm text-slate-700">{mensaje}</p>
+          <button
+            type="button"
+            onClick={onCerrar}
+            className="text-slate-400 hover:text-slate-600"
+            aria-label="Cerrar aviso"
+          >
+            <X size={16} />
+          </button>
+        </div>
+        <span
+          aria-hidden="true"
+          className={unir(
+            "anim-aviso-tiempo absolute bottom-0 left-0 h-0.5 w-full",
+            esError ? "bg-red-400" : "bg-emerald-400"
+          )}
+          style={{ animationDuration: `${duracion}ms` }}
+        />
+      </div>
     </div>
   );
 }
