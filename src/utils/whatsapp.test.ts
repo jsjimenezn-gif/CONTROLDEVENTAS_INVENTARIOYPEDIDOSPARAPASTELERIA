@@ -1,7 +1,9 @@
 import {
   codigoPaisDeMoneda,
   enlaceWhatsApp,
+  horaChat,
   mensajes,
+  nombreDeChat,
   normalizarTelefono,
 } from "./whatsapp";
 
@@ -78,4 +80,36 @@ it("deduce el código de país por la moneda", () => {
   expect(codigoPaisDeMoneda("PEN")).toBe("51");
   expect(codigoPaisDeMoneda("COP")).toBe("57");
   expect(codigoPaisDeMoneda(undefined)).toBe("51");
+});
+
+describe("nombreDeChat", () => {
+  it("prefiere el nombre del cliente registrado", () => {
+    expect(
+      nombreDeChat({ telefono: "51987654321", nombre: "Anita", clientes: { nombre: "Ana Pérez" } })
+    ).toBe("Ana Pérez");
+  });
+
+  it("usa el nombre de WhatsApp y si no, el número", () => {
+    expect(nombreDeChat({ telefono: "51987654321", nombre: "Anita" })).toBe("Anita");
+    expect(nombreDeChat({ telefono: "51987654321", nombre: null })).toBe("+51987654321");
+    expect(nombreDeChat({ telefono: null, nombre: "  " })).toBe("Contacto");
+  });
+});
+
+describe("horaChat", () => {
+  const ahora = new Date(2026, 11, 2, 18, 0);
+
+  it("muestra la hora si es de hoy", () => {
+    const hoy = new Date(2026, 11, 2, 9, 5).toISOString();
+    expect(horaChat(hoy, false, ahora)).toMatch(/09:05|9:05/);
+  });
+
+  it("muestra Ayer y la fecha para días anteriores", () => {
+    expect(horaChat(new Date(2026, 11, 1, 23, 59).toISOString(), false, ahora)).toBe("Ayer");
+    expect(horaChat(new Date(2026, 10, 20, 10, 0).toISOString(), false, ahora)).toContain("20");
+  });
+
+  it("devuelve vacío con una fecha inválida", () => {
+    expect(horaChat("no-es-fecha", false, ahora)).toBe("");
+  });
 });

@@ -1,0 +1,20 @@
+{
+  "name": "pasteleria-whatsapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Puente entre el WhatsApp del negocio y la pantalla Chats del panel (no oficial)",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --env-file=.env index.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "baileys": "^7.0.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

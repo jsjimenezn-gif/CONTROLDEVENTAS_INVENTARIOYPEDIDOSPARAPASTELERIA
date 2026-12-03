@@ -23,6 +23,7 @@ const Configuracion = lazy(() => import("./pages/Configuracion"));
 const Clientes = lazy(() => import("./pages/Clientes"));
 const Cotizaciones = lazy(() => import("./pages/Cotizaciones"));
 const Gastos = lazy(() => import("./pages/Gastos"));
+const Chats = lazy(() => import("./pages/Chats"));
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/cotizaciones" element={<Cotizaciones />} />
                 <Route path="/ventas" element={<Ventas />} />
+                <Route path="/chats" element={<Chats />} />
                 <Route path="/clientes" element={<Clientes />} />
                 <Route path="/recetas" element={<Recetas />} />
                 <Route path="/inventario" element={<Inventario />} />

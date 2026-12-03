@@ -1,0 +1,4 @@
+node_modules/
+.env
+# La sesión de WhatsApp da acceso total a la cuenta: nunca subirla
+sesion/

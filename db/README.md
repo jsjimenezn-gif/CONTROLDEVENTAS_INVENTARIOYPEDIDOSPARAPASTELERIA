@@ -17,13 +17,14 @@ Cada archivo se ejecuta **una sola vez**.
 | `009_seguridad_es_miembro.sql` | Solo los usuarios con perfil pueden leer datos |
 | `010_eliminar_productos.sql` | Retira la tabla `productos` de las primeras pruebas |
 | `011_inventario.sql` | Kardex de movimientos, compras, mermas, conteos físicos y descuento de insumos por producción |
+| `012_whatsapp_chats.sql` | Chats de WhatsApp en el panel (requiere el servicio de `whatsapp/`) |
 
 ## Instalación en un proyecto nuevo de Supabase
 
 1. Crear el proyecto en supabase.com.
 2. En **Authentication > Providers > Email**, desactivar **Allow new users to sign up**.
 3. En **Authentication > Users**, crear el usuario administrador.
-4. Ejecutar `001` a `011` en orden. El `001` convierte en administrador a los usuarios
+4. Ejecutar `001` a `012` en orden. El `001` convierte en administrador a los usuarios
    que ya existan; si el usuario se crea después, volver a ejecutar solo su `INSERT` en `profiles`.
 5. Copiar la URL del proyecto y la clave **anon** a `.env.local` (ver el README principal).
 6. Opcional, solo en un proyecto de pruebas: ejecutar `seed/demo.sql` para cargar datos ficticios.

@@ -7,6 +7,7 @@ import {
   Gift,
   LayoutDashboard,
   LucideIcon,
+  MessageCircle,
   Package,
   Receipt,
   Settings,
@@ -38,6 +39,7 @@ export const MENU: GrupoMenu[] = [
     enlaces: [
       { ruta: "/cotizaciones", texto: "Cotizaciones", icono: FileText },
       { ruta: "/ventas", texto: "Ventas y pedidos", icono: ShoppingBag },
+      { ruta: "/chats", texto: "Chats", icono: MessageCircle },
       { ruta: "/clientes", texto: "Clientes", icono: Users },
     ],
   },

@@ -110,3 +110,40 @@ export const mensajes = {
     ].join("\n");
   },
 };
+
+// ---------- Pantalla Chats ----------
+
+// Nombre a mostrar: cliente registrado, nombre de WhatsApp o el número
+export function nombreDeChat(c: {
+  telefono: string | null;
+  nombre: string | null;
+  clientes?: { nombre: string } | null;
+}): string {
+  return (
+    c.clientes?.nombre?.trim() ||
+    c.nombre?.trim() ||
+    (c.telefono ? "+" + c.telefono : "Contacto")
+  );
+}
+
+// Hora si es de hoy, "Ayer", o la fecha corta (dd/mm/aaaa).
+// soloHora: siempre la hora (para las burbujas de mensaje).
+export function horaChat(iso: string, soloHora = false, ahora = new Date()): string {
+  const f = new Date(iso);
+  if (Number.isNaN(f.getTime())) {
+    return "";
+  }
+  const hora = f.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+  if (soloHora) {
+    return hora;
+  }
+  const dia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diferencia = Math.round((dia(ahora) - dia(f)) / 86_400_000);
+  if (diferencia === 0) {
+    return hora;
+  }
+  if (diferencia === 1) {
+    return "Ayer";
+  }
+  return f.toLocaleDateString("es", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
